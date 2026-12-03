@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El guion de tu historia · Ale Coach</title>
+<meta name="description" content="Escribe conmigo el guion de lo que vivimos en nuestro proceso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Figtree:wght@300;400;500;600&family=Courier+Prime:ital@0;1&family=Unbounded:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============ CONFIGURACIÓN VISUAL (paleta Ale Coach) ============ */
+:root{
+  --navy:#16253d; --navy-deep:#0b1322; --ink:#070c16;
+  --slate:#444d5a; --paper:#e7e6e6; --gold:#b38340; --gold-soft:#d4a764;
+  --terra:#875b4e;
+  --text:#e7e6e6; --muted:#9aa3b1; --line:rgba(231,230,230,.10);
+  --card:rgba(22,37,61,.55); --card-b:rgba(179,131,64,.22);
+  --serif:'Playfair Display', Georgia, serif;
+  --sans:'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:'Courier Prime', 'Courier New', monospace;
+  --label:'Unbounded', var(--sans);
+  --light:0.18; /* apertura del foco, crece con el avance */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--ink); color:var(--text); font-family:var(--sans);
+  -webkit-font-smoothing:antialiased; overflow-x:hidden; line-height:1.55;
+}
+::selection{background:var(--gold);color:var(--ink)}
+
+/* ============ AMBIENTE: sala de cine ============ */
+.stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.stage .spot{
+  position:absolute;left:50%;top:-30vh;width:160vw;height:160vh;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 0%, rgba(212,167,100,calc(var(--light)*.55)) 0%, rgba(179,131,64,calc(var(--light)*.18)) 28%, transparent 60%);
+  transition:background 1.6s ease;
+}
+.stage .haze{position:absolute;inset:0;
+  background:radial-gradient(1200px 600px at 15% 110%, rgba(135,91,78,.22), transparent 60%),
+             radial-gradient(900px 500px at 90% 100%, rgba(22,37,61,.9), transparent 70%),
+             linear-gradient(180deg, #0a1120 0%, #070c16 70%);
+  z-index:-1}
+.stage .dust{position:absolute;inset:0;opacity:.55}
+.stage .grain{position:absolute;inset:-50%;width:200%;height:200%;opacity:.06;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,3%)}80%{transform:translate(3%,1%)}100%{transform:translate(0,0)}}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%)}
+
+/* ============ CABECERA: acto + rollo de película ============ */
+header.top{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(14px + env(safe-area-inset-top)) 22px 10px;
+  background:linear-gradient(180deg, rgba(7,12,22,.92), rgba(7,12,22,.55) 70%, transparent);
+  backdrop-filter:blur(6px);opacity:0;transform:translateY(-10px);transition:.6s}
+header.top.on{opacity:1;transform:none}
+.top-row{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.act-label{font-family:var(--label);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft)}
+.act-label b{color:var(--text);font-weight:600;letter-spacing:.12em}
+.scene-count{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+.reel{max-width:860px;margin:9px auto 0;height:14px;position:relative;border-radius:3px;
+  background:#05080f;border:1px solid rgba(231,230,230,.08);overflow:hidden}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:3px;
+  background:repeating-linear-gradient(90deg, rgba(231,230,230,.22) 0 5px, transparent 5px 12px);opacity:.6}
+.reel::before{top:1px}.reel::after{bottom:1px}
+.reel .fill{position:absolute;left:0;top:4px;bottom:4px;width:0;
+  background:linear-gradient(90deg, var(--terra), var(--gold), var(--gold-soft));
+  box-shadow:0 0 14px rgba(212,167,100,.55);transition:width .8s cubic-bezier(.2,.8,.2,1);border-radius:2px}
+.music{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:6px 12px;font-family:var(--sans);font-size:.78rem;cursor:pointer;transition:.3s;display:none}
+.music.avail{display:inline-flex;gap:6px;align-items:center}
+.music:hover,.music.playing{border-color:var(--gold);color:var(--gold-soft)}
+.music .bars{display:inline-flex;gap:2px;align-items:flex-end;height:10px}
+.music .bars i{width:2px;background:currentColor;height:3px}
+.music.playing .bars i{animation:eq 1s ease-in-out infinite}
+.music.playing .bars i:nth-child(2){animation-delay:.2s}.music.playing .bars i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:10px}}
+
+/* ============ ESCENARIO ============ */
+main{position:relative;z-index:5;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:calc(110px + env(safe-area-inset-top)) 22px calc(90px + env(safe-area-inset-bottom))}
+.screen{width:100%;max-width:720px;opacity:0;transform:translateY(18px);filter:blur(4px);
+  transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1), filter .7s ease}
+.screen.in{opacity:1;transform:none;filter:none}
+.screen.out{opacity:0;transform:translateY(-14px);filter:blur(4px);transition-duration:.4s}
+
+.kicker{font-family:var(--label);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:14px}
+h1.title{font-family:var(--serif);font-weight:700;font-size:clamp(2.1rem,5.6vw,3.6rem);line-height:1.08;letter-spacing:-.01em;margin-bottom:22px}
+h1.title em{font-style:italic;color:var(--gold-soft);font-weight:500}
+h2.q{font-family:var(--serif);font-weight:500;font-size:clamp(1.45rem,3.6vw,2.05rem);line-height:1.22;margin-bottom:12px}
+.lead{color:#c7cbd2;font-size:1.06rem;max-width:620px}
+.lead p+p{margin-top:12px}
+.lead strong{color:var(--text);font-weight:600}
+
+/* línea de guion (voz de Ale) */
+.slug{font-family:var(--mono);font-size:.84rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.voice{font-family:var(--mono);font-size:1rem;color:#d9d6cf;border-left:2px solid var(--gold);
+  padding:4px 0 4px 16px;margin:0 0 22px;max-width:620px}
+.voice .who{display:block;font-size:.74rem;letter-spacing:.2em;color:var(--gold-soft);margin-bottom:2px}
+
+.hint{font-size:.9rem;color:var(--muted);margin:2px 0 18px;max-width:640px}
+.hint i{color:#b9bec7}
+.badge{display:inline-block;font-family:var(--label);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;
+  padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-bottom:12px}
+.badge.req{border-color:rgba(179,131,64,.45);color:var(--gold-soft)}
+
+/* campos */
+.paper{position:relative;background:linear-gradient(180deg, rgba(231,230,230,.045), rgba(231,230,230,.02));
+  border:1px solid var(--line);border-radius:14px;padding:4px;transition:.3s}
+.paper:focus-within{border-color:rgba(212,167,100,.55);box-shadow:0 0 0 4px rgba(179,131,64,.10), 0 20px 60px -30px rgba(212,167,100,.4)}
+textarea,input[type=text]{width:100%;background:transparent;border:0;outline:0;color:var(--text);
+  font-family:var(--mono);font-size:1.05rem;line-height:1.65;padding:16px 18px;resize:none}
+textarea{min-height:150px}
+textarea::placeholder,input::placeholder{color:#5f6875;font-style:italic}
+.counter{position:absolute;right:14px;bottom:8px;font-family:var(--mono);font-size:.72rem;color:#5f6875}
+
+.options{display:grid;gap:10px;margin-top:6px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;color:var(--text);
+  font-family:var(--sans);font-size:1rem;line-height:1.45;transition:.25s}
+.opt:hover{border-color:rgba(212,167,100,.4);transform:translateX(3px)}
+.opt .mark{flex:0 0 26px;height:26px;border-radius:8px;border:1px solid rgba(231,230,230,.25);
+  display:grid;place-items:center;font-family:var(--label);font-size:.62rem;color:var(--muted);transition:.25s}
+.opt.radio .mark{border-radius:50%}
+.opt.sel{border-color:var(--gold);background:linear-gradient(90deg, rgba(179,131,64,.18), rgba(22,37,61,.6))}
+.opt.sel .mark{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.other-box{margin-top:10px;display:none}
+.other-box.on{display:block}
+
+/* escalas */
+.scale-wrap{margin-top:10px}
+.scale-row{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.dot{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:rgba(231,230,230,.03);
+  color:var(--muted);font-family:var(--label);font-size:.78rem;cursor:pointer;transition:.25s;display:grid;place-items:center}
+.dot:hover{border-color:var(--gold);color:var(--text)}
+.dot.on{color:var(--ink);border-color:transparent}
+.scale-legend{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:8px}
+.light-meter{height:120px;margin:18px 0 4px;border-radius:14px;border:1px solid var(--line);position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#060a12,#0b1322)}
+.light-meter .beam{position:absolute;left:50%;top:-10px;width:10px;height:150%;transform:translateX(-50%);
+  background:radial-gradient(ellipse at 50% 0%, rgba(212,167,100,.9), rgba(212,167,100,0) 70%);transition:width .7s ease, opacity .7s ease;opacity:.15}
+.light-meter .fig{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:16px;height:46px;opacity:.85}
+.light-meter .val{position:absolute;right:14px;top:10px;font-family:var(--serif);font-size:2rem;color:var(--gold-soft)}
+
+/* botones */
+.actions{display:flex;align-items:center;gap:14px;margin-top:26px;flex-wrap:wrap}
+.btn{appearance:none;border:0;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:1rem;
+  padding:15px 26px;border-radius:999px;color:#1a1208;
+  background:linear-gradient(180deg, #e2b874, var(--gold));
+  box-shadow:0 10px 30px -10px rgba(212,167,100,.65), inset 0 1px 0 rgba(255,255,255,.35);transition:.25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(212,167,100,.8), inset 0 1px 0 rgba(255,255,255,.35)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.ghost{background:none;border:0;color:var(--muted);font-family:var(--sans);font-size:.92rem;cursor:pointer;padding:8px 4px}
+.ghost:hover{color:var(--text)}
+.kbd{font-family:var(--mono);font-size:.76rem;color:#5f6875}
+.err{color:#e8a08b;font-size:.86rem;margin-top:10px;min-height:1.2em}
+
+/* tarjeta de "antes de entrar" */
+.deal{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:24px 0 26px;
+  background:var(--card);border:1px solid var(--card-b);border-radius:18px;padding:20px}
+.deal .n{font-family:var(--serif);font-size:1.8rem;color:var(--text);text-align:center}
+.deal .s{font-size:.8rem;color:var(--muted);text-align:center}
+.deal .arrow{color:var(--gold-soft);font-size:1.2rem}
+
+/* claqueta entre actos */
+.clap{width:min(420px,86vw);margin:0 auto 28px;position:relative}
+.clap .bar{height:34px;border-radius:6px 6px 0 0;transform-origin:8% 100%;
+  background:repeating-linear-gradient(135deg, var(--paper) 0 22px, #11192a 22px 44px);
+  border:2px solid #0b1322;animation:clap 1.1s cubic-bezier(.6,-.3,.4,1.4) .25s both}
+@keyframes clap{0%{transform:rotate(-24deg)}55%{transform:rotate(2deg)}70%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+.clap .board{background:#0d1524;border:2px solid #1f2c44;border-top:0;border-radius:0 0 8px 8px;padding:16px 18px;
+  display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-family:var(--mono);font-size:.8rem;color:#c7cbd2}
+.clap .board span{display:block;color:var(--muted);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase}
+.clap .board .wide{grid-column:1/-1;font-family:var(--serif);font-size:1.5rem;color:var(--text)}
+.center{text-align:center}
+.center .lead{margin:0 auto}
+.center .actions{justify-content:center}
+
+/* sello de acto completado */
+.stamp{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;padding:7px 14px;border-radius:999px;
+  border:1px solid rgba(179,131,64,.5);color:var(--gold-soft);font-family:var(--label);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;
+  animation:stampIn .8s cubic-bezier(.2,1.6,.3,1) both}
+@keyframes stampIn{0%{transform:scale(1.6) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+
+/* guion acumulado */
+.script-peek{margin-top:26px;border-top:1px dashed var(--line);padding-top:16px}
+.script-peek .ln{font-family:var(--mono);font-size:.86rem;color:#aeb4bd;margin:6px 0;white-space:pre-wrap}
+.script-peek .ln b{color:var(--gold-soft);font-weight:400}
+
+/* póster final */
+.poster-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+canvas#poster{width:min(380px,82vw);height:auto;border-radius:10px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(212,167,100,.25)}
+
+/* créditos */
+.credits{position:fixed;inset:0;z-index:40;background:#000;display:none;overflow:hidden}
+.credits.on{display:block}
+.roll{position:absolute;left:0;right:0;top:100%;text-align:center;animation:roll 26s linear forwards}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+.roll .c-title{font-family:var(--serif);font-size:2.2rem;margin-bottom:60px;color:var(--paper)}
+.roll .c-role{font-family:var(--label);font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-soft);margin-top:34px}
+.roll .c-name{font-family:var(--serif);font-size:1.5rem;color:var(--paper);margin-top:6px}
+.roll .c-note{font-family:var(--mono);font-size:.9rem;color:#9aa3b1;max-width:520px;margin:46px auto 0;padding:0 24px}
+.credits .skip{position:absolute;right:20px;bottom:20px;z-index:2}
+
+/* escena ilustrada inferior (camino hacia la luz) */
+.path{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(860px,100vw);height:64px;z-index:6;
+  pointer-events:none;opacity:0;transition:opacity .8s}
+.path.on{opacity:1}
+.path svg{width:100%;height:100%}
+
+/* ============ ESCENAS CLARAS (alternan con las oscuras) ============ */
+body{transition:background-color .9s ease, color .9s ease}
+.stage .paperbg{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;
+  background:radial-gradient(900px 520px at 50% -10%, rgba(226,184,116,.38), transparent 65%),
+             radial-gradient(800px 500px at 10% 110%, rgba(135,91,78,.16), transparent 60%),
+             linear-gradient(180deg,#f3efe8 0%, #e7e6e6 100%)}
+.stage .haze,.stage .spot,.stage .dust,.stage .grain{transition:opacity .9s ease}
+body.light{--text:#16253d;--muted:#5d6676;--line:rgba(22,37,61,.15);--card:rgba(255,255,255,.62);--card-b:rgba(179,131,64,.38);background:#e7e6e6}
+body.light .stage .paperbg{opacity:1}
+body.light .stage .haze,body.light .stage .spot,body.light .stage .dust{opacity:0}
+body.light .stage .grain{opacity:.04}
+body.light .vignette{opacity:.18}
+body.light header.top{background:linear-gradient(180deg, rgba(243,239,232,.95), rgba(243,239,232,.6) 70%, transparent)}
+body.light .lead{color:#2c3a52}
+body.light .hint i{color:#2f3b4f}
+body.light .voice{color:#22304a}
+body.light .paper{background:rgba(255,255,255,.7)}
+body.light textarea::placeholder,body.light input::placeholder{color:#9aa1ab}
+body.light .counter{color:#8a919c}
+body.light .script-peek .ln{color:#4a5566}
+body.light .kicker,body.light .act-label,body.light .slug .who{color:#8a6430}
+body.light .badge.req{color:#8a6430}
+body.light .opt.sel{background:linear-gradient(90deg, rgba(179,131,64,.22), rgba(255,255,255,.7))}
+body.light .dot{background:rgba(255,255,255,.6)}
+body.light .kbd{color:#8a919c}
+.path{color:var(--text)}
+
+.pause-card{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(7,12,22,.82);backdrop-filter:blur(8px);padding:24px}
+.pause-card.on{display:grid}
+.pause-card .box{max-width:460px;text-align:center;background:#0d1524;border:1px solid var(--card-b);border-radius:20px;padding:30px 26px;color:#e7e6e6}
+.pause-card h3{font-family:var(--serif);font-size:1.7rem;margin-bottom:10px}
+.pause-card p{color:#c7cbd2;margin-bottom:20px}
+
+@media (max-width:600px){
+  main{padding:104px 18px 86px}
+  .scale-row{grid-template-columns:repeat(5,1fr)}
+  .deal{grid-template-columns:1fr;text-align:center}.deal .arrow{transform:rotate(90deg)}
+  .path{height:52px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true">
+  <div class="paperbg"></div>
+  <div class="haze"></div>
+  <div class="spot" id="spot"></div>
+  <canvas class="dust" id="dust"></canvas>
+  <div class="grain"></div>
+</div>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <div class="top-row">
+    <div class="act-label" id="actLabel">Prólogo</div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button class="music avail" id="pauseBtn" type="button">Pausar</button>
+      <button class="music" id="musicBtn" type="button" aria-label="Activar música"><span class="bars"><i></i><i></i><i></i></span><span id="musicTxt">Música</span></button>
+      <div class="scene-count" id="sceneCount"></div>
+    </div>
+  </div>
+  <div class="reel" aria-hidden="true"><div class="fill" id="reelFill"></div></div>
+</header>
+
+<main id="main" aria-live="polite"></main>
+
+<div class="path" id="path" aria-hidden="true">
+  <svg viewBox="0 0 860 64" preserveAspectRatio="none">
+    <defs>
+      <radialGradient id="lamp" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#d4a764" stop-opacity=".9"/><stop offset="1" stop-color="#d4a764" stop-opacity="0"/></radialGradient>
+    </defs>
+    <line x1="20" y1="54" x2="840" y2="54" stroke="rgba(231,230,230,.14)" stroke-width="1"/>
+    <g id="lampG" transform="translate(820,0)">
+      <rect x="-1" y="10" width="2" height="44" fill="rgba(231,230,230,.35)"/>
+      <circle cx="0" cy="10" r="4" fill="#e2b874"/>
+      <ellipse cx="0" cy="34" rx="40" ry="26" fill="url(#lamp)" opacity=".5"/>
+    </g>
+    <g id="walker" transform="translate(40,0)">
+      <circle cx="0" cy="26" r="4.2" fill="currentColor"/>
+      <path d="M-4 32 Q0 30 4 32 L5 46 L2 46 L1 54 L-1 54 L-2 46 L-5 46 Z" fill="currentColor"/>
+    </g>
+  </svg>
+</div>
+
+<div class="pause-card" id="pauseCard"><div class="box"><h3>Escena en pausa</h3><p>Tu avance quedó guardado. Puedes cerrar la página y volver cuando quieras desde este mismo enlace, en este mismo dispositivo.</p><button class="btn" id="resumeBtn" type="button">Seguir escribiendo</button></div></div>
+<div class="credits" id="credits"><div class="roll" id="roll"></div><button class="ghost skip" id="skipCredits" type="button">Saltar créditos</button></div>
+
+
+<script>
+/* =================================================================
+   CONFIGURACIÓN — lo único que tienes que editar
+   ================================================================= */
+const CONFIG = {
+  // Pega aquí el enlace de tu Google Apps Script (termina en /exec).
+  // Si lo dejas vacío, la encuesta funciona en "modo prueba" y no envía nada.
+  ENDPOINT: '',
+  // Playlist completa: suena en orden, cada canción entera, y al terminar pasa a la siguiente.
+  // Empieza con el primer toque de la persona (los navegadores no permiten que suene sola).
+  PLAYLIST: ['musica-01.mp3','musica-02.mp3','musica-03.mp3','musica-04.mp3','musica-05.mp3','musica-06.mp3',
+             'musica-07.mp3','musica-08.mp3','musica-09.mp3','musica-10.mp3','musica-11.mp3','musica-12.mp3'],
+  MUSIC_VOLUME: 0.32,
+  // Fotos del póster según lo que vivió la persona (carpeta "posters"). Si falta una, se dibuja el póster sin foto.
+  // Fotos del póster: carpeta "posters", archivo "<tema>-<silueta>.jpg" (ej.: incomodidad-mujer.jpg).
+  POSTERS: {a:'incomodidad', b:'descubrir', c:'accion', e:'general', d:'general', default:'general'},
+  // Enlace a tu video de bienvenida (YouTube/Vimeo "embed"). Vacío = sin video.
+  WELCOME_VIDEO: '',
+  COACH: 'Ale Coach',
+  STORAGE_KEY: 'guion_alecoach_v1'
+};
+
+/* =================================================================
+   EL GUION: actos y escenas
+   ================================================================= */
+const ACTS = {
+  pro:{n:'Prólogo', label:'Prólogo'},
+  a1:{n:'Acto I', label:'El inicio'},
+  a2:{n:'Acto II', label:'El giro'},
+  a3:{n:'Acto III', label:'Tu historia'},
+  a4:{n:'Acto IV', label:'Antes y después'},
+  epi:{n:'Epílogo', label:'Lo que viene'},
+  cre:{n:'Créditos', label:'Tus palabras'}
+};
+
+const STEPS = [
+  {id:'intro', type:'intro', act:'pro'},
+  {id:'deal', type:'deal', act:'pro'},
+
+  {id:'act_a1', type:'act', act:'a1', scene:'INT. PRIMERA SESIÓN — DÍA',
+    voice:'Como en una primera sesión, quiero partir por donde estabas tú cuando empezamos.'},
+  {id:'nombre', type:'short', act:'a1', req:true,
+    q:'¿Cómo se llama el protagonista de esta historia?', hint:'Tu nombre. Solo lo veo yo.', ph:'Escribe tu nombre…'},
+  {id:'inicio', type:'text', act:'a1', req:true,
+    q:'¿Qué te estaba pasando cuando empezamos a trabajar juntos?',
+    hint:'Cuéntalo como lo vivías en ese momento. Por ejemplo: <i>me sentía estancado en el trabajo, tenía una decisión dando vueltas, me costaba poner límites, sentía que no avanzaba con un proyecto o no sabía bien qué quería.</i>'},
+
+  {id:'act_a2', type:'act', act:'a2', scene:'INT. EL PUNTO DE GIRO — CONTINUO',
+    voice:'Ahora quiero ir a lo concreto. No tanto a cómo te sentiste, sino a qué pasó en tu vida.'},
+  {id:'cambio', type:'text', act:'a2', req:true,
+    q:'¿Qué hiciste, decidiste o cambiaste gracias a nuestro proceso, que antes no hacías?',
+    hint:'Si puedes, da un ejemplo real. Por ejemplo: <i>tuve una conversación que venía postergando, renuncié o cambié de trabajo, empecé un proyecto, puse un límite, pedí ayuda, retomé algo que había dejado o tomé una decisión importante.</i>'},
+  {id:'como_ayude', type:'text', act:'a2', req:true,
+    q:'¿Qué hice yo, o cómo trabajé contigo, que te ayudó a lograrlo?',
+    hint:'Por ejemplo: <i>una pregunta que se te quedó grabada, algo que te dije, una herramienta o ejercicio, la forma en que te escuché o algo que te incomodó y te hizo moverte.</i>'},
+  {id:'mejorar', type:'text', act:'a2', req:false,
+    q:'¿Hubo algo que no te sirvió o que te habría gustado distinto?',
+    hint:'Puedes ser sincero, me ayuda a mejorar.'},
+
+  {id:'act_a3', type:'act', act:'a3', scene:'EXT. TU CAMINO — ATARDECER',
+    voice:'Cada proceso es distinto. Aquí quiero saber qué tipo de cambio fue el tuyo, para preguntarte solo por lo que viviste.'},
+  {id:'tipo', type:'multi', act:'a3', req:true,
+    q:'¿Cuáles de estas situaciones viviste durante nuestro trabajo?', hint:'Marca todas las que correspondan.',
+    opts:[
+      {v:'a', t:'Pude hablar de temas incómodos que antes no decía o evitaba, y eso me ayudó a abordarlos.'},
+      {v:'b', t:'Descubrí cosas importantes de mí: mis valores, mis creencias, mi propósito.'},
+      {v:'c', t:'Pasé a la acción en una meta concreta que tenía estancada.'},
+      {v:'d', t:'Ninguna de estas.', solo:true},
+      {v:'e', t:'Otra (cuéntamela).'}
+    ]},
+
+  {id:'sub_a', type:'sub', act:'a3', when:a=>has(a,'a'), title:'De incómodo a abordable',
+    voice:'Esta es una de las cosas que más me importa de mi trabajo: que lo que antes evitabas se vuelva algo que puedes enfrentar.'},
+  {id:'a_tema', type:'text', act:'a3', req:true, when:a=>has(a,'a'),
+    q:'¿De qué tema incómodo pudiste hablar o qué venías evitando?',
+    hint:'Por ejemplo: <i>algo que nunca le habías dicho a nadie, una conversación con alguien cercano, pedir ayuda, ir a terapia, hablar de dinero, mostrarte en redes, decir que no o tomar una decisión.</i>'},
+  {id:'a_tiempo', type:'short', act:'a3', when:a=>has(a,'a'),
+    q:'¿Hace cuánto tiempo lo venías evitando, más o menos?', ph:'Ej.: meses, años, desde siempre…'},
+  {id:'a_como', type:'text', act:'a3', req:true, when:a=>has(a,'a'),
+    q:'¿Cómo pasó de ser incómodo a algo que pudiste abordar?', hint:'¿Qué cambió en ti para poder mirarlo de frente?'},
+  {id:'a_accion', type:'text', act:'a3', req:true, when:a=>has(a,'a'),
+    q:'¿Qué hiciste al respecto?', hint:'La acción concreta: la conversación que tuviste, la decisión que tomaste, el paso que diste.'},
+  {id:'a_ayuda', type:'text', act:'a3', req:true, when:a=>has(a,'a'),
+    q:'¿Cómo te ayudé yo en ese paso?'},
+
+  {id:'sub_b', type:'sub', act:'a3', when:a=>has(a,'b'), title:'Lo que descubriste de ti',
+    voice:'Muchas veces lo más valioso de un proceso es conocerse mejor. Aquí quiero saber qué descubriste.'},
+  {id:'b_descubri', type:'text', act:'a3', req:true, when:a=>has(a,'b'),
+    q:'¿Qué descubriste o aclaraste sobre ti?',
+    hint:'Puede ser una o varias cosas: <i>tus <b>valores</b> (lo que de verdad te importa, como libertad, familia, coherencia o tranquilidad); tus <b>creencias heredadas</b> (ideas que aprendiste de chico y te frenaban, como "el dinero es sucio", "hay que aguantar" o "no molestes"); tu <b>propósito</b>; un <b>patrón</b> que repetías sin darte cuenta; o algo de tu <b>identidad</b> que no reconocías.</i>'},
+  {id:'b_uso', type:'text', act:'a3', req:true, when:a=>has(a,'b'),
+    q:'¿En qué decisión o situación concreta has usado eso que descubriste?',
+    hint:'Por ejemplo: <i>dije que no a algo que no iba conmigo, elegí un trabajo, ordené mis prioridades o cambié cómo me relaciono con alguien.</i>'},
+  {id:'b_ayuda', type:'text', act:'a3', req:true, when:a=>has(a,'b'),
+    q:'¿Cómo te ayudé yo a descubrirlo?', hint:'Por ejemplo: <i>una pregunta, un ejercicio, algo que te hice notar o la forma en que te acompañé.</i>'},
+
+  {id:'sub_c', type:'sub', act:'a3', when:a=>has(a,'c'), title:'Pasar a la acción',
+    voice:'Aquí quiero saber de esas metas que estaban detenidas y empezaron a moverse.'},
+  {id:'c_meta', type:'text', act:'a3', req:true, when:a=>has(a,'c'),
+    q:'¿Cuál era tu meta?', hint:'Por ejemplo: <i>lanzar un proyecto, cambiar de trabajo, ordenar mis finanzas, hacer una charla o retomar una rutina.</i>'},
+  {id:'c_logro', type:'text', act:'a3', req:true, when:a=>has(a,'c'),
+    q:'¿Qué lograste concretamente?', hint:'Aunque sea un avance parcial, cuéntalo.'},
+  {id:'c_freno', type:'text', act:'a3', req:true, when:a=>has(a,'c'),
+    q:'¿Qué te frenaba antes y cómo se destrabó?'},
+  {id:'c_ayuda', type:'text', act:'a3', req:true, when:a=>has(a,'c'),
+    q:'¿Cómo te ayudé yo a pasar a la acción?', hint:'Por ejemplo: <i>el seguimiento, una pregunta incómoda, un plan que armamos o algo que te hice ver cuando no avanzabas.</i>'},
+
+  {id:'e_otra', type:'text', act:'a3', req:true, when:a=>has(a,'e'),
+    q:'Cuéntame qué fue lo que viviste.'},
+
+  {id:'act_a4', type:'act', act:'a4', scene:'INT. LA MISMA SALA — HOY',
+    voice:'Una forma simple de medir el camino: ponle número a dónde estabas y a dónde estás hoy. Del 1 al 10, donde 1 es nada y 10 es totalmente.'},
+  {id:'claridad_antes', type:'scale', act:'a4', req:true, q:'¿Qué tan claro tenías lo que querías <em>cuando empezamos</em>?'},
+  {id:'claridad_hoy', type:'scale', act:'a4', req:true, q:'¿Y qué tan claro lo tienes <em>hoy</em>?'},
+  {id:'confianza_antes', type:'scale', act:'a4', req:true, q:'¿Qué tanta confianza sentías para actuar <em>cuando empezamos</em>?'},
+  {id:'confianza_hoy', type:'scale', act:'a4', req:true, q:'¿Y qué tanta sientes <em>hoy</em>?'},
+
+  {id:'act_epi', type:'act', act:'epi', scene:'EXT. EL CAMINO SIGUE — AMANECER',
+    voice:'Estoy armando mi propio espacio y me ayuda mucho saber si esto le sirve a más personas.'},
+  {id:'volverias', type:'single', act:'epi', req:true,
+    q:'¿Volverías a trabajar conmigo en algún tema?',
+    opts:[{v:'1a1',t:'Sí, en sesiones 1 a 1.'},{v:'taller',t:'Sí, en un taller grupal.'},{v:'ambas',t:'Sí, en ambas: taller grupal y sesiones 1 a 1.'},{v:'tal_vez',t:'Tal vez más adelante.'},{v:'no',t:'No por ahora.'}]},
+  {id:'en_que', type:'text', act:'epi', when:a=>['1a1','taller','ambas'].includes(a.volverias),
+    q:'¿En qué te gustaría trabajar?'},
+  {id:'contenido', type:'text', act:'epi', req:true,
+    q:'¿Qué contenido te imaginas que podría compartir en redes? ¿Qué enseñanza mía te gustaría que más gente escuchara?',
+    hint:'Piensa en algo que te dije o trabajamos y que te sirvió. Puede ser un tema, una frase, una historia o un tipo de video. Para darte contexto, algunas frases que suelo decir: <i>"Sabes qué hacer, pero no lo haces: miremos qué te dices justo antes"</i>, <i>"Lo importante es el avance, no obsesionarse con el resultado"</i>, <i>"Lo que te frena no es el miedo, es la imagen de ti que estás protegiendo"</i>, <i>"Aquí puedes enojarte, yo no voy a pisar el palito"</i>.'},
+  {id:'referido', type:'text', act:'epi',
+    q:'¿Conoces a alguien a quien le serviría trabajar conmigo?', hint:'Puedes dejar su nombre o contarme qué le está pasando.'},
+  {id:'silueta', type:'single', act:'epi', req:true,
+    q:'Tu historia tendrá su póster de película. ¿Cómo quieres aparecer en él?',
+    hint:'Elige la silueta con la que te sientas mejor representado o representada.',
+    opts:[{v:'mujer',t:'Con una silueta femenina.'},{v:'hombre',t:'Con una silueta masculina.'}]},
+  {id:'titulo_peli', type:'short', act:'epi',
+    q:'Si tu proceso fuera una película, ¿qué título le pondrías?', hint:'Solo por jugar. Va a aparecer en el póster de tu historia.', ph:'Ej.: "El año en que me atreví"'},
+
+  {id:'act_cre', type:'act', act:'cre', scene:'CRÉDITOS',
+    voice:'Lo que tú digas tiene mucho más valor que cualquier cosa que yo pueda decir de mí.'},
+  {id:'recomendacion', type:'text', act:'cre',
+    q:'Si le recomendaras mi acompañamiento a un amigo, ¿qué le dirías?'},
+  {id:'permiso', type:'single', act:'cre', req:true,
+    q:'¿Puedo usar tus respuestas como testimonio en mis redes o en mi web?',
+    opts:[{v:'nombre',t:'Sí, con mi nombre completo.'},{v:'iniciales',t:'Sí, solo con mis iniciales.'},{v:'anonimo',t:'Sí, pero de forma anónima.'},{v:'no',t:'No, prefiero que no se publique.'}]},
+
+  {id:'final', type:'final', act:'cre'}
+];
+
+/* =================================================================
+   MOTOR
+   ================================================================= */
+function has(a,v){return Array.isArray(a.tipo)&&a.tipo.includes(v)}
+let state = load() || {id:uid(), answers:{}, idx:0, started:new Date().toISOString(), sentActs:[]};
+let flow = [];
+const $ = s=>document.querySelector(s);
+const main = $('#main');
+
+function uid(){return 'r_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function load(){try{return JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state))}catch(e){}}
+function buildFlow(){flow = STEPS.filter(s=>!s.when || s.when(state.answers))}
+function qSteps(){return flow.filter(s=>['text','short','multi','single','scale'].includes(s.type))}
+function esc(t){return String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function updateChrome(step){
+  const top=$('#top'), path=$('#path');
+  const inside = !['intro','deal'].includes(step.type) && step.type!=='final';
+  top.classList.toggle('on', step.type!=='intro');
+  path.classList.toggle('on', inside);
+  const act=ACTS[step.act];
+  $('#actLabel').innerHTML = act ? `${act.n} · <b>${act.label}</b>` : '';
+  const qs=qSteps(); const pos=qs.findIndex(s=>s.id===step.id);
+  const done = qs.filter(s=>answered(s)).length;
+  $('#sceneCount').textContent = pos>=0 ? `Escena ${pos+1} de ${qs.length}` : (step.type==='final' ? 'Fin' : '');
+  const pct = step.type==='final' ? 1 : (qs.length? done/qs.length : 0);
+  $('#reelFill').style.width = (pct*100)+'%';
+  document.documentElement.style.setProperty('--light', (0.18+pct*0.82).toFixed(2));
+  const isQ=['text','short','multi','single','scale'].includes(step.type);
+  document.body.classList.toggle('light', isQ && pos%2===1);
+  const wx = 40 + pct*740;
+  document.getElementById('walker').setAttribute('transform',`translate(${wx},0)`);
+}
+function answered(s){
+  const v=state.answers[s.id];
+  if(s.type==='multi') return Array.isArray(v)&&v.length>0;
+  if(s.type==='scale') return typeof v==='number';
+  return v!==undefined && String(v).trim()!=='';
+}
+
+function go(delta){
+  buildFlow();
+  let i = Math.max(0, Math.min(flow.length-1, state.idx+delta));
+  state.idx=i; save(); render();
+}
+
+function render(){
+  buildFlow();
+  if(state.idx>=flow.length) state.idx=flow.length-1;
+  const step=flow[state.idx];
+  updateChrome(step);
+  const old=main.firstElementChild;
+  const paint=()=>{
+    main.innerHTML='';
+    const el=document.createElement('section'); el.className='screen';
+    el.innerHTML = view(step);
+    main.appendChild(el);
+    bind(step, el);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));
+    window.scrollTo({top:0,behavior:'instant'});
+  };
+  if(old){old.classList.add('out'); setTimeout(paint, 380)} else paint();
+}
+
+function nav(step, {nextLabel='Continuar', canSkip=false}={}){
+  const back = state.idx>1 ? `<button class="ghost" data-back type="button">← Volver</button>` : '';
+  return `<div class="actions">
+    <button class="btn" data-next type="button">${nextLabel}</button>
+    ${canSkip?'<button class="ghost" data-skip type="button">Prefiero no responder esta</button>':''}
+    ${back}
+    ${['text'].includes(step.type)?'<span class="kbd">Ctrl + Enter para continuar</span>':''}
+  </div><div class="err" data-err></div>`;
+}
+
+function headQ(s){
+  const badge = s.req ? '<span class="badge req">Escena clave · obligatoria</span>' : '<span class="badge">Opcional</span>';
+  return `${badge}<h2 class="q">${s.q}</h2>${s.hint?`<p class="hint">${s.hint}</p>`:''}`;
+}
+
+function view(s){
+  const a=state.answers;
+  switch(s.type){
+    case 'intro': return `
+      <div class="kicker">${CONFIG.COACH} presenta</div>
+      <h1 class="title">El guion de <em>tu historia</em>.</h1>
+      <div class="lead">
+        <p>Hola, soy Ale 👋 Como sabes, quiero atreverme a lanzarme a las redes, y tú me puedes ayudar mucho con esto. Pero no quería que fuera fome para ti, así que, como sabes que me encantan las películas, quise que esto fuera entretenido, jeje.</p>
+        <p>Tómalo como una última sesión conmigo, pero esta vez <strong>el que pregunta y escucha soy yo</strong>. Escena por escena, vas a escribir el guion de lo que viviste en nuestras sesiones (no del programa completo, sino de nuestro trabajo juntos).</p>
+        <p style="font-size:.9rem;color:var(--muted)">🎧 Esta experiencia tiene música. Si puedes, sube el volumen.</p>
+      </div>
+      ${CONFIG.WELCOME_VIDEO?`<div style="margin-top:22px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--card-b)"><iframe src="${CONFIG.WELCOME_VIDEO}" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`:''}
+      <div class="actions"><button class="btn" data-next type="button">${state._resume?'Continuar mi guion':'Entrar a la sala'}</button>
+      ${state._resume||state.sent?'<button class="ghost" data-reset type="button">Empezar de cero</button>':''}</div>`;
+    case 'deal': return `
+      <div class="kicker">Antes de entrar</div>
+      <h1 class="title" style="font-size:clamp(1.8rem,4.6vw,2.8rem)">No hay respuestas correctas. Solo <em>la tuya</em>.</h1>
+      <div class="deal"><div><div class="n">18–25 min</div><div class="s">de tu tiempo</div></div><div class="arrow">→</div><div><div class="n">Tu historia</div><div class="s">contada con tus palabras</div></div></div>
+      <div class="lead">
+        <p>En varias escenas vas a ver ejemplos. <strong>Están para orientarte, no para que respondas lo mismo.</strong> Escribe todo lo que quieras, con tus palabras, sin preocuparte de la redacción.</p>
+        <p>También me sirve saber si algo no funcionó.</p>
+        <p><strong>Puedes pausar cuando quieras.</strong> Tu avance queda guardado: vuelve desde este mismo enlace, en el mismo celular o computador, y sigues donde quedaste.</p>
+      </div>
+      ${nav(s,{nextLabel:'Que empiece la película'})}`;
+    case 'act': {
+      const act=ACTS[s.act];
+      const stamp = state._lastActDone ? `<div class="stamp">✦ ${state._lastActDone} · en el guion</div>` : '';
+      return `<div class="center">
+        ${stamp}
+        <div class="clap"><div class="bar"></div><div class="board">
+          <div><span>Producción</span>Tu historia</div><div><span>Dirige</span>${esc(a.nombre||'Tú')}</div>
+          <div class="wide">${act.n}: ${act.label}</div>
+          <div><span>Escena</span>${esc(s.scene)}</div><div><span>Toma</span>1</div>
+        </div></div>
+        <p class="voice" style="margin:0 auto 6px;text-align:left"><span class="who">ALE (V.O.)</span>${s.voice}</p>
+        ${nav(s,{nextLabel:'¡Acción!'})}
+      </div>`;}
+    case 'sub': return `<div class="slug">— ${esc(s.title)} —</div>
+        <p class="voice"><span class="who">ALE (V.O.)</span>${s.voice}</p>${nav(s,{nextLabel:'Entrar a esta escena'})}`;
+    case 'short': return `${headQ(s)}
+      <div class="paper"><input type="text" data-in maxlength="160" placeholder="${esc(s.ph||'Escribe aquí…')}" value="${esc(a[s.id]||'')}"></div>
+      ${nav(s,{canSkip:!s.req})}`;
+    case 'text': return `${headQ(s)}
+      <div class="paper"><textarea data-in rows="6" placeholder="Escribe aquí, con tus palabras…">${esc(a[s.id]||'')}</textarea><span class="counter" data-count></span></div>
+      ${nav(s,{canSkip:!s.req})}${peek()}`;
+    case 'multi': case 'single': {
+      const cur = a[s.id]; const multi=s.type==='multi';
+      const opts = s.opts.map((o,i)=>{
+        const sel = multi ? (Array.isArray(cur)&&cur.includes(o.v)) : cur===o.v;
+        return `<button type="button" class="opt ${multi?'':'radio'} ${sel?'sel':''}" data-v="${o.v}" ${o.solo?'data-solo':''}><span class="mark">${multi?(sel?'✓':String.fromCharCode(65+i)):(sel?'●':'')}</span><span>${o.t}</span></button>`}).join('');
+      const other = multi && s.opts.some(o=>o.v==='e');
+      return `${headQ(s)}<div class="options">${opts}</div>${nav(s,{canSkip:!s.req})}`;}
+    case 'scale': {
+      const v=a[s.id];
+      const dots = Array.from({length:10},(_,i)=>{const n=i+1;const on=v===n;
+        const col=`hsl(${32+ n*1.2},${40+n*3}%,${38+n*3.2}%)`;
+        return `<button type="button" class="dot ${on?'on':''}" data-n="${n}" style="${on?`background:${col}`:''}">${n}</button>`}).join('');
+      return `${headQ(s)}
+        <div class="light-meter"><div class="beam" data-beam></div>
+          <svg class="fig" viewBox="0 0 16 46"><circle cx="8" cy="5" r="4.5" fill="#e7e6e6"/><path d="M3 12 Q8 10 13 12 L14 28 L11 28 L10 46 L6 46 L5 28 L2 28 Z" fill="#e7e6e6"/></svg>
+          <div class="val" data-val>${v??''}</div></div>
+        <div class="scale-wrap"><div class="scale-row">${dots}</div>
+        <div class="scale-legend"><span>1 · nada</span><span>10 · totalmente</span></div></div>
+        ${nav(s)}`;}
+    case 'final': return `<div class="center">
+        <div class="stamp">✦ Guion completo</div>
+        <h1 class="title">Fin. <em>O mejor dicho, continuará.</em></h1>
+        <div class="lead"><p>Gracias por darte este tiempo. Responder esto también es mirar tu propio camino, y espero que te haya servido recordar todo lo que hiciste. Un abrazo grande, Ale 🤍</p></div>
+        <div class="poster-wrap" style="margin-top:26px"><canvas id="poster" width="900" height="1350"></canvas>
+          <div class="actions" style="margin-top:4px"><button class="btn" data-dl type="button">Descargar el póster de tu historia</button><button class="ghost" data-credits type="button">Ver los créditos ▸</button></div>
+          <div class="err" data-sendstate></div></div>
+      </div>`;
+  }
+}
+
+function peek(){
+  const a=state.answers; const lines=[];
+  if(a.nombre) lines.push(`<b>PROTAGONISTA:</b> ${esc(a.nombre)}`);
+  if(a.inicio) lines.push(`<b>AL INICIO:</b> ${esc(cut(a.inicio,110))}`);
+  if(a.cambio) lines.push(`<b>EL GIRO:</b> ${esc(cut(a.cambio,110))}`);
+  if(!lines.length) return '';
+  return `<div class="script-peek"><div class="slug">Tu guion hasta ahora</div>${lines.map(l=>`<div class="ln">${l}</div>`).join('')}</div>`;
+}
+function cut(t,n){t=String(t).replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t}
+
+function bind(s, el){
+  const a=state.answers;
+  const err=el.querySelector('[data-err]');
+  const next=el.querySelector('[data-next]');
+  const back=el.querySelector('[data-back]');
+  const skip=el.querySelector('[data-skip]');
+  const input=el.querySelector('[data-in]');
+  if(back) back.onclick=()=>go(-1);
+  const reset=el.querySelector('[data-reset]');
+  if(reset) reset.onclick=()=>{ localStorage.removeItem(CONFIG.STORAGE_KEY); state={id:uid(),answers:{},idx:0,started:new Date().toISOString(),sentActs:[]}; render(); };
+
+  if(input){
+    const counter=el.querySelector('[data-count]');
+    const upd=()=>{ a[s.id]=input.value; save(); if(counter){const w=input.value.trim().split(/\s+/).filter(Boolean).length; counter.textContent = w? `${w} palabra${w>1?'s':''}`:''} };
+    input.addEventListener('input',upd); upd();
+    setTimeout(()=>input.focus({preventScroll:true}),450);
+    input.addEventListener('keydown',e=>{
+      if(e.key==='Enter' && (s.type==='short' || e.ctrlKey || e.metaKey)){e.preventDefault(); next.click();}
+    });
+    if(input.tagName==='TEXTAREA'){ const grow=()=>{input.style.height='auto';input.style.height=Math.max(150,input.scrollHeight)+'px'}; input.addEventListener('input',grow); grow(); }
+  }
+
+  if(s.type==='multi'||s.type==='single'){
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const v=b.dataset.v;
+      if(s.type==='single'){ a[s.id]=v; save(); el.querySelectorAll('.opt').forEach(x=>{const on=x.dataset.v===v;x.classList.toggle('sel',on);x.querySelector('.mark').textContent=on?'●':''}); updateChrome(s); return; }
+      let cur=Array.isArray(a[s.id])?[...a[s.id]]:[];
+      if(b.hasAttribute('data-solo')) cur = cur.includes(v)?[]:[v];
+      else { cur=cur.filter(x=>x!=='d'); cur = cur.includes(v)?cur.filter(x=>x!==v):[...cur,v]; }
+      a[s.id]=cur; save();
+      el.querySelectorAll('.opt').forEach((x,i)=>{const on=cur.includes(x.dataset.v);x.classList.toggle('sel',on);x.querySelector('.mark').textContent=on?'✓':String.fromCharCode(65+i)});
+      updateChrome(s);
+    });
+  }
+
+  if(s.type==='scale'){
+    const beam=el.querySelector('[data-beam]'), val=el.querySelector('[data-val]');
+    const paintBeam=n=>{ beam.style.width=(10+n*26)+'px'; beam.style.opacity=(0.15+n*0.085).toFixed(2); val.textContent=n||''; };
+    if(typeof a[s.id]==='number') paintBeam(a[s.id]);
+    el.querySelectorAll('.dot').forEach(d=>{
+      d.onmouseenter=()=>paintBeam(+d.dataset.n);
+      d.onmouseleave=()=>paintBeam(a[s.id]||0);
+      d.onclick=()=>{ const n=+d.dataset.n; a[s.id]=n; save();
+        el.querySelectorAll('.dot').forEach(x=>{const k=+x.dataset.n;const on=k===n;x.classList.toggle('on',on);x.style.background=on?`hsl(${32+k*1.2},${40+k*3}%,${38+k*3.2}%)`:''}); paintBeam(n); updateChrome(s);
+        setTimeout(()=>next.click(),550);
+      };
+    });
+  }
+
+  if(skip) skip.onclick=()=>{ delete a[s.id]; save(); advance(s); };
+
+  if(next && s.type==='intro' && state._resume){ next.onclick=()=>{ state.idx=state._resume; state._resume=0; save(); render(); }; return; }
+  if(next) next.onclick=()=>{
+    if(s.req && !answered(s)){ err.textContent = s.type==='multi'?'Marca al menos una opción para seguir.':(s.type==='scale'?'Elige un número del 1 al 10.':'Esta escena es clave: escribe aunque sea una línea.'); el.querySelector('.paper,.options,.scale-row')?.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:300}); return; }
+    advance(s);
+  };
+
+  if(s.type==='final') finalize(el);
+}
+
+
+function advance(s){
+  buildFlow();
+  const i=flow.findIndex(x=>x.id===s.id);
+  const nxt=flow[i+1];
+  if(nxt && nxt.type==='act' && s.type!=='deal'){
+    state._lastActDone = ACTS[s.act]?.n || '';
+    send('parcial_'+s.act);
+  } else if(nxt && nxt.type!=='act'){ state._lastActDone=''; }
+  state.idx=i+1; save(); render();
+}
+
+/* ============ ENVÍO A GOOGLE SHEETS ============ */
+function payload(estado){
+  const a=state.answers;
+  const flat={};
+  Object.keys(a).forEach(k=>flat[k]=Array.isArray(a[k])?a[k].join(','):a[k]);
+  return {...flat, id:state.id, estado, fecha_inicio:state.started, actualizado:new Date().toISOString()};
+}
+async function send(estado){
+  const body=JSON.stringify(payload(estado));
+  if(!CONFIG.ENDPOINT){ console.info('[modo prueba] no se envía nada:', body); return true; }
+  try{
+    await fetch(CONFIG.ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+    return true;
+  }catch(e){ console.warn('envío falló', e); return false; }
+}
+
+async function finalize(el){
+  const st=el.querySelector('[data-sendstate]');
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(drawPoster);
+  el.querySelector('[data-dl]').onclick=()=>{ const c=document.getElementById('poster'); const l=document.createElement('a'); l.download='mi-historia-alecoach.png'; l.href=c.toDataURL('image/png'); l.click(); };
+  el.querySelector('[data-credits]').onclick=rollCredits;
+  if(state.sent){ st.textContent=''; return; }
+  st.style.color='var(--muted)'; st.textContent = CONFIG.ENDPOINT ? 'Guardando tu guion…' : 'Modo prueba: las respuestas no se envían.';
+  let ok=await send('completo');
+  if(!ok){ await new Promise(r=>setTimeout(r,1500)); ok=await send('completo'); }
+  if(ok){ state.sent=true; save(); st.textContent = CONFIG.ENDPOINT ? 'Tu guion llegó a manos de Ale ✓' : st.textContent; }
+  else { st.style.color='#e8a08b'; st.innerHTML='No se pudo enviar. Revisa tu conexión y <button class="ghost" type="button" id="retry" style="color:var(--gold-soft);text-decoration:underline">vuelve a intentarlo</button>.';
+    document.getElementById('retry').onclick=()=>finalize(el); }
+}
+
+/* ============ PÓSTER ============ */
+function posterSrc(){ const t=state.answers.tipo||[]; const P=CONFIG.POSTERS||{}; let tema=P.default;
+  for(const k of ['a','c','b','e','d']) if(t.includes(k)&&P[k]){ tema=P[k]; break; }
+  const g = state.answers.silueta==='hombre' ? 'hombre' : 'mujer';
+  return tema ? `poster-${tema}-${g}.jpg` : null; }
+function drawPoster(){ const src=posterSrc(); if(!src) return paintPoster(null); const im=new Image(); im.onload=()=>paintPoster(im); im.onerror=()=>paintPoster(null); im.src=src; }
+function paintPoster(img){
+  const c=document.getElementById('poster'); if(!c) return; const x=c.getContext('2d'); const W=c.width,H=c.height; const a=state.answers;
+  const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#16253d'); g.addColorStop(.6,'#0b1322'); g.addColorStop(1,'#070c16'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  if(img){ const s=Math.max(W/img.width, H/img.height), w=img.width*s, h=img.height*s; x.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+    const o=x.createLinearGradient(0,0,0,H); o.addColorStop(0,'rgba(7,12,22,.72)'); o.addColorStop(.2,'rgba(7,12,22,.18)'); o.addColorStop(.55,'rgba(7,12,22,.05)'); o.addColorStop(.7,'rgba(7,12,22,.55)'); o.addColorStop(1,'rgba(7,12,22,.96)'); x.fillStyle=o; x.fillRect(0,0,W,H); }
+  const r=x.createRadialGradient(W/2,0,10,W/2,0,H*.75); r.addColorStop(0,'rgba(226,184,116,.55)'); r.addColorStop(.45,'rgba(179,131,64,.12)'); r.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=r; x.fillRect(0,0,W,H);
+  if(!img){ for(let i=0;i<120;i++){x.fillStyle=`rgba(231,230,230,${Math.random()*.35})`;x.beginPath();x.arc(Math.random()*W,Math.random()*H*.7,Math.random()*1.4,0,7);x.fill();} }
+  // figura bajo el foco (solo si no hay foto)
+  if(!img){ x.fillStyle='rgba(231,230,230,.92)'; x.beginPath(); x.arc(W/2,640,26,0,7); x.fill(); /* figura */
+  x.beginPath(); x.moveTo(W/2-34,690); x.quadraticCurveTo(W/2,676,W/2+34,690); x.lineTo(W/2+40,800); x.lineTo(W/2+18,800); x.lineTo(W/2+12,900); x.lineTo(W/2-12,900); x.lineTo(W/2-18,800); x.lineTo(W/2-40,800); x.closePath(); x.fill(); }
+  if(!img){ x.strokeStyle="rgba(231,230,230,.18)"; x.lineWidth=2; x.beginPath(); x.moveTo(80,902); x.lineTo(W-80,902); x.stroke(); }
+  x.textAlign='center';
+  x.fillStyle='#d4a764'; x.font='600 22px Unbounded, sans-serif'; x.fillText('ALE COACH PRESENTA', W/2, 110);
+  const title=(a.titulo_peli||'Mi historia').replace(/^["“]|["”]$/g,'');
+  x.fillStyle='#e7e6e6'; x.font='700 66px "Playfair Display", serif'; wrap(x, title, W/2, 200, W-140, 74, 3);
+  x.fillStyle='#9aa3b1'; x.font='italic 30px "Courier Prime", monospace';
+  const quote = a.cambio? '“'+cut(a.cambio,150)+'”' : '';
+  wrap(x, quote, W/2, 980, W-160, 40, 4);
+  // antes/después
+  const bars=[['Claridad',a.claridad_antes,a.claridad_hoy],['Confianza',a.confianza_antes,a.confianza_hoy]];
+  let y=1160; bars.forEach(([lab,b,h])=>{ if(typeof b!=='number'||typeof h!=='number') return;
+    x.textAlign='left'; x.fillStyle='#d4a764'; x.font='600 18px Unbounded, sans-serif'; x.fillText(lab.toUpperCase(),110,y);
+    x.fillStyle='rgba(231,230,230,.12)'; x.fillRect(300,y-16,360,14);
+    x.fillStyle='#875b4e'; x.fillRect(300,y-16,36*b,14);
+    x.fillStyle='#e2b874'; x.fillRect(300,y-16,36*h,6);
+    x.textAlign='right'; x.fillStyle='#e7e6e6'; x.font='26px "Courier Prime", monospace'; x.fillText(`${b} → ${h}`,W-100,y+2); y+=50; });
+  x.textAlign='center'; x.fillStyle='#e7e6e6'; x.font='500 26px Figtree, sans-serif';
+  x.fillText(`Protagonista: ${a.nombre||'Tú'}   ·   Acompañamiento: Ale Coach`, W/2, H-46);
+}
+function wrap(x,t,cx,y,maxW,lh,maxL){ if(!t) return; const words=t.split(/\s+/); let line='',lines=[];
+  words.forEach(w=>{const test=line?line+' '+w:w; if(x.measureText(test).width>maxW && line){lines.push(line);line=w}else line=test}); if(line) lines.push(line);
+  lines=lines.slice(0,maxL); lines.forEach((l,i)=>x.fillText(l,cx,y+i*lh)); }
+
+/* ============ CRÉDITOS ============ */
+function rollCredits(){
+  const a=state.answers; const cr=$('#credits'); const roll=$('#roll');
+  const tipos={a:'Lo incómodo, mirado de frente',b:'Lo que descubriste de ti',c:'Una meta en movimiento',e:'Algo propio'};
+  const vivido=(a.tipo||[]).filter(v=>tipos[v]).map(v=>tipos[v]);
+  roll.innerHTML=`<div class="c-title">${esc((a.titulo_peli||'Mi historia').replace(/^["“]|["”]$/g,''))}</div>
+    <div class="c-role">Protagonista</div><div class="c-name">${esc(a.nombre||'Tú')}</div>
+    <div class="c-role">Guion original</div><div class="c-name">${esc(a.nombre||'Tú')}</div>
+    <div class="c-role">Dirección</div><div class="c-name">${esc(a.nombre||'Tú')}</div>
+    ${vivido.length?`<div class="c-role">Temas de esta temporada</div>${vivido.map(v=>`<div class="c-name">${v}</div>`).join('')}`:''}
+    <div class="c-role">Preguntas incómodas y acompañamiento</div><div class="c-name">Ale Coach</div>
+    <div class="c-note">Ninguna escena de esta historia la hice yo. Tú pusiste el coraje; yo solo hice las preguntas.<br><br>Gracias por dejarme ser testigo.</div>
+    <div class="c-role" style="margin-top:80px">Fin</div>`;
+  cr.classList.add('on'); roll.style.animation='none'; roll.offsetHeight; roll.style.animation='';
+  const close=()=>cr.classList.remove('on');
+  $('#skipCredits').onclick=close; roll.onanimationend=()=>setTimeout(close,800);
+}
+
+/* ============ MÚSICA: playlist continua, canciones completas ============ */
+const MUS={el:new Audio(),i:0,on:true,started:false,timer:null};
+MUS.el.preload='none'; MUS.el.volume=0;
+function fadeTo(el,to,cb){ clearInterval(MUS.timer); const from=el.volume,n=24; let k=0;
+  MUS.timer=setInterval(()=>{ k++; el.volume=Math.max(0,Math.min(1,from+(to-from)*k/n)); if(k>=n){clearInterval(MUS.timer); cb&&cb();} },60); }
+function playTrack(i){ const L=CONFIG.PLAYLIST||[]; if(!L.length) return; MUS.i=i%L.length;
+  MUS.el.src=L[MUS.i]; MUS.el.volume=0; MUS.el.play().then(()=>fadeTo(MUS.el,CONFIG.MUSIC_VOLUME)).catch(()=>{}); }
+MUS.el.addEventListener('ended',()=>playTrack(MUS.i+1));           // al terminar una canción, sigue la próxima
+MUS.el.addEventListener('error',()=>setTimeout(()=>playTrack(MUS.i+1),300)); // si un archivo falta, la salta
+function setMusicUI(){ const b=$('#musicBtn'); b.classList.add('avail'); b.classList.toggle('playing',MUS.on&&MUS.started); $('#musicTxt').textContent=MUS.on?'Música':'Sin música'; }
+if((CONFIG.PLAYLIST||[]).length){
+  const startMusic=()=>{ if(MUS.started) return; MUS.started=true; if(MUS.on) playTrack(0); setMusicUI(); };
+  document.addEventListener('pointerdown',startMusic); document.addEventListener('keydown',startMusic);
+  $('#musicBtn').classList.add('avail');
+  $('#musicBtn').onclick=(e)=>{ e.stopPropagation();
+    if(!MUS.started){ MUS.started=true; MUS.on=true; playTrack(0); setMusicUI(); return; }
+    MUS.on=!MUS.on;
+    if(MUS.on){ if(MUS.el.src){ MUS.el.play().then(()=>fadeTo(MUS.el,CONFIG.MUSIC_VOLUME)).catch(()=>{}); } else playTrack(0); }
+    else fadeTo(MUS.el,0,()=>MUS.el.pause());
+    setMusicUI(); };
+}
+$('#pauseBtn').onclick=()=>{ save(); $('#pauseCard').classList.add('on'); if(MUS.on&&MUS.started) fadeTo(MUS.el,.08); };
+$('#resumeBtn').onclick=()=>{ $('#pauseCard').classList.remove('on'); if(MUS.on&&MUS.started) fadeTo(MUS.el,CONFIG.MUSIC_VOLUME); };
+
+/* ============ POLVO EN EL HAZ DE LUZ ============ */
+(function dust(){
+  const c=document.getElementById('dust'); const x=c.getContext('2d'); let W,H,P=[];
+  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:Math.min(90,Math.floor(W/14))},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.2,v:Math.random()*.25+.05,a:Math.random()*.6+.1,d:Math.random()*Math.PI*2}))};
+  rs(); addEventListener('resize',rs);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  (function f(){ x.clearRect(0,0,W,H); const L=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--light'))||.2;
+    P.forEach(p=>{ p.y-=p.v; p.d+=.01; p.x+=Math.sin(p.d)*.2; if(p.y<-5){p.y=H+5;p.x=Math.random()*W}
+      const cx=W/2, near=Math.max(0,1-Math.abs(p.x-cx)/(W*.45)); x.fillStyle=`rgba(226,184,116,${p.a*(.25+near*L)})`; x.beginPath(); x.arc(p.x,p.y,p.r,0,7); x.fill(); });
+    requestAnimationFrame(f); })();
+})();
+
+if(state.idx>0 && !state.sent){ state._resume=state.idx; state.idx=0; }
+if(state.sent){ state.idx=0; state._resume=0; }
+render();
+</script>
+</body>
+</html>
