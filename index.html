@@ -382,7 +382,8 @@ const STEPS = [
   {id:'a_accion', type:'text', act:'a3', req:true, when:a=>has(a,'a'),
     q:'¿Qué hiciste al respecto?', hint:'La acción concreta: la conversación que tuviste, la decisión que tomaste, el paso que diste.'},
   {id:'a_ayuda', type:'text', act:'a3', req:true, when:a=>has(a,'a'),
-    q:'¿Cómo te ayudé yo en ese paso?'},
+    q:'¿Qué pregunta o momento de nuestras sesiones te ayudó a dar ese paso?',
+    hint:'Si recuerdas una frase o pregunta exacta, mejor. Si es lo mismo que ya me contaste antes, basta con escribir "lo que te conté antes".'},
 
   {id:'sub_b', type:'sub', act:'a3', when:a=>has(a,'b'), title:'Lo que descubriste de ti',
     voice:'Muchas veces lo más valioso de un proceso es conocerse mejor. Aquí quiero saber qué descubriste.'},
@@ -393,7 +394,7 @@ const STEPS = [
     q:'¿En qué decisión o situación concreta has usado eso que descubriste?',
     hint:'Por ejemplo: <i>dije que no a algo que no iba conmigo, elegí un trabajo, ordené mis prioridades o cambié cómo me relaciono con alguien.</i>'},
   {id:'b_ayuda', type:'text', act:'a3', req:true, when:a=>has(a,'b'),
-    q:'¿Cómo te ayudé yo a descubrirlo?', hint:'Por ejemplo: <i>una pregunta, un ejercicio, algo que te hice notar o la forma en que te acompañé.</i>'},
+    q:'¿Qué pregunta, ejercicio o momento de las sesiones te llevó a descubrirlo?', hint:'Por ejemplo: <i>una pregunta que te quedó dando vueltas, un ejercicio o algo que te hice notar. Si ya me lo contaste antes, basta con escribir "lo que te conté antes".</i>'},
 
   {id:'sub_c', type:'sub', act:'a3', when:a=>has(a,'c'), title:'Pasar a la acción',
     voice:'Aquí quiero saber de esas metas que estaban detenidas y empezaron a moverse.'},
@@ -404,7 +405,7 @@ const STEPS = [
   {id:'c_freno', type:'text', act:'a3', req:true, when:a=>has(a,'c'),
     q:'¿Qué te frenaba antes y cómo se destrabó?'},
   {id:'c_ayuda', type:'text', act:'a3', req:true, when:a=>has(a,'c'),
-    q:'¿Cómo te ayudé yo a pasar a la acción?', hint:'Por ejemplo: <i>el seguimiento, una pregunta incómoda, un plan que armamos o algo que te hice ver cuando no avanzabas.</i>'},
+    q:'¿Qué momento de las sesiones hizo que por fin te movieras?', hint:'Por ejemplo: <i>el seguimiento, una pregunta incómoda, un plan que armamos o algo que te hice ver cuando no avanzabas. Si ya me lo contaste antes, basta con escribir "lo que te conté antes".</i>'},
 
   {id:'e_otra', type:'text', act:'a3', req:true, when:a=>has(a,'e'),
     q:'Cuéntame qué fue lo que viviste.'},
@@ -470,9 +471,11 @@ function updateChrome(step){
   const act=ACTS[step.act];
   $('#actLabel').innerHTML = act ? `${act.n} · <b>${act.label}</b>` : '';
   const qs=qSteps(); const pos=qs.findIndex(s=>s.id===step.id);
-  const done = qs.filter(s=>answered(s)).length;
-  $('#sceneCount').textContent = pos>=0 ? `Escena ${pos+1} de ${qs.length}` : (step.type==='final' ? 'Fin' : '');
-  const pct = step.type==='final' ? 1 : (qs.length? done/qs.length : 0);
+  // Avance por actos (no por número de preguntas), para que no salte al elegir varios caminos.
+  const PARTS=['a1','a2','a3','a4','epi','cre']; const ai=PARTS.indexOf(step.act);
+  const inAct=qs.filter(s=>s.act===step.act); const doneAct=inAct.filter(s=>answered(s)).length;
+  $('#sceneCount').textContent = ai>=0 ? `Parte ${ai+1} de ${PARTS.length}` : (step.type==='final' ? 'Fin' : '');
+  const pct = step.type==='final' ? 1 : (ai<0 ? 0 : (ai + (inAct.length ? doneAct/inAct.length : 0))/PARTS.length);
   $('#reelFill').style.width = (pct*100)+'%';
   document.documentElement.style.setProperty('--light', (0.18+pct*0.82).toFixed(2));
   const isQ=['text','short','multi','single','scale'].includes(step.type);
