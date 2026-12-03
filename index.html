@@ -778,17 +778,22 @@ const MUS={el:new Audio(),i:0,on:true,started:false,timer:null};
 MUS.el.preload='none'; MUS.el.volume=0;
 function fadeTo(el,to,cb){ clearInterval(MUS.timer); const from=el.volume,n=24; let k=0;
   MUS.timer=setInterval(()=>{ k++; el.volume=Math.max(0,Math.min(1,from+(to-from)*k/n)); if(k>=n){clearInterval(MUS.timer); cb&&cb();} },60); }
-function playTrack(i){ const L=CONFIG.PLAYLIST||[]; if(!L.length) return; MUS.i=i%L.length;
-  MUS.el.src=L[MUS.i]; MUS.el.volume=0; MUS.el.play().then(()=>fadeTo(MUS.el,CONFIG.MUSIC_VOLUME)).catch(()=>{}); }
+// Nota celular: play() debe llamarse dentro de un toque (click/touchend). Si el navegador lo bloquea,
+// no damos la música por iniciada y se reintenta en el siguiente toque.
+function playTrack(i){ const L=CONFIG.PLAYLIST||[]; if(!L.length) return Promise.resolve(false); MUS.i=i%L.length;
+  MUS.el.src=L[MUS.i]; MUS.el.volume=0;
+  const p=MUS.el.play(); return (p||Promise.resolve()).then(()=>{ fadeTo(MUS.el,CONFIG.MUSIC_VOLUME); return true; }).catch(()=>false); }
 MUS.el.addEventListener('ended',()=>playTrack(MUS.i+1));           // al terminar una canción, sigue la próxima
 MUS.el.addEventListener('error',()=>setTimeout(()=>playTrack(MUS.i+1),300)); // si un archivo falta, la salta
 function setMusicUI(){ const b=$('#musicBtn'); b.classList.add('avail'); b.classList.toggle('playing',MUS.on&&MUS.started); $('#musicTxt').textContent=MUS.on?'Música':'Sin música'; }
 if((CONFIG.PLAYLIST||[]).length){
-  const startMusic=()=>{ if(MUS.started) return; MUS.started=true; if(MUS.on) playTrack(0); setMusicUI(); };
-  document.addEventListener('pointerdown',startMusic); document.addEventListener('keydown',startMusic);
+  let trying=false;
+  const startMusic=()=>{ if(MUS.started||!MUS.on||trying) return; trying=true;
+    playTrack(0).then(ok=>{ trying=false; if(ok){ MUS.started=true; ['click','touchend','keydown'].forEach(ev=>document.removeEventListener(ev,startMusic,true)); } setMusicUI(); }); };
+  ['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,startMusic,true));
   $('#musicBtn').classList.add('avail');
   $('#musicBtn').onclick=(e)=>{ e.stopPropagation();
-    if(!MUS.started){ MUS.started=true; MUS.on=true; playTrack(0); setMusicUI(); return; }
+    if(!MUS.started){ MUS.on=true; startMusic(); return; }
     MUS.on=!MUS.on;
     if(MUS.on){ if(MUS.el.src){ MUS.el.play().then(()=>fadeTo(MUS.el,CONFIG.MUSIC_VOLUME)).catch(()=>{}); } else playTrack(0); }
     else fadeTo(MUS.el,0,()=>MUS.el.pause());
